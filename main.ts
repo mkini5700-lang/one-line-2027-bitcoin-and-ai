@@ -45,10 +45,26 @@ function validate(line: string): void {
   if (line.trim().length === 0) {
     fail("entry must not be blank");
   }
-  // The two beats must join cleanly: exactly one space between them,
-  // no double space and no missing space from the composition.
-  if (!line.startsWith(`${PRICE_BEAT} ${AGENT_BEAT}`)) {
-    fail("entry beats did not compose cleanly");
+  // The two beats must compose exactly: the line is nothing more and
+  // nothing less than the beats joined with single spaces, in order,
+  // each appearing exactly once. A startsWith check would let trailing
+  // junk or a duplicated beat slip through the length gate.
+  if (line !== buildLine()) {
+    fail("entry is not exactly the composed beats");
+  }
+  const priceAt = line.indexOf(PRICE_BEAT);
+  const agentAt = line.indexOf(AGENT_BEAT);
+  if (priceAt !== 0 || agentAt <= priceAt + PRICE_BEAT.length) {
+    fail("entry beats are out of order");
+  }
+  if (line.indexOf(PRICE_BEAT, priceAt + 1) !== -1) {
+    fail("entry repeats the price beat");
+  }
+  if (line.indexOf(AGENT_BEAT, agentAt + 1) !== -1) {
+    fail("entry repeats the agent beat");
+  }
+  if (!line.endsWith(".")) {
+    fail("entry must end with a period");
   }
   if (line.includes("  ")) {
     fail("entry contains a double space");
